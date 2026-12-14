@@ -1,8 +1,8 @@
 # Can Travel Managers Trust an AI Analyst?
 
 An n8n loop harness that traces and grades a Gemini text-to-SQL agent on 6.4M US flights from 2025, for travel managers who need verified answers.
-**Quick read:** [Slides (PDF)](slides/Can%20Travel%20Managers%20Trust%20an%20AI%20Analyst%20-%20BA808%20Team%205.pdf)
 
+[![Slides](https://img.shields.io/badge/Slides-PDF-red?logo=adobeacrobatreader)](slides/Can%20Travel%20Managers%20Trust%20an%20AI%20Analyst%20-%20BA808%20Team%205.pdf)
 
 ## Executive Summary
 
