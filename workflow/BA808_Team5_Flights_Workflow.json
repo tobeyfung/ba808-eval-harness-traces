@@ -1,0 +1,974 @@
+{
+  "name": "BA808 Team 5 Flights Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c160e46c-9f41-4dda-a08d-4b206e139bca",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce5f0295-9eaa-43a8-ac72-f7e81f07f300",
+              "name": "config_name",
+              "value": "B_level_2_g37",
+              "type": "string"
+            },
+            {
+              "id": "09597b4d-31b1-49db-ac14-9a88e46687ae",
+              "name": "prompt_variant",
+              "value": "level_2",
+              "type": "string"
+            },
+            {
+              "id": "4a7b7d6f-10cc-427a-ab30-b00a644a8fdc",
+              "name": "model",
+              "value": "gemini-3.7-flash",
+              "type": "string"
+            },
+            {
+              "id": "d52a3929-ebdb-4bd7-9998-3af7f459e403",
+              "name": "judge_model",
+              "value": "gemini-3.7-flash",
+              "type": "string"
+            },
+            {
+              "id": "b31bea7e-29db-4583-9fa0-ae048d240ac4",
+              "name": "run_id",
+              "value": "={{ $now.toFormat('yyyyMMdd-HHmmss') }}",
+              "type": "string"
+            },
+            {
+              "id": "76cb56aa-c35d-4ed3-b463-c49941ffda8d",
+              "name": "test_q_ids",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "4a956e0a-6980-4692-adde-d3d98c716eff",
+              "name": "gcp_project",
+              "value": "ba808-team5-fall26",
+              "type": "string"
+            },
+            {
+              "id": "9b4ba4d5-1109-465e-b79a-53cb0f4229a5",
+              "name": "results_sheet_url",
+              "value": "REDACTED",
+              "type": "string"
+            },
+            {
+              "id": "372a7dfd-305b-4ae1-ada3-a559d2f1f3b8",
+              "name": "prompt_bare",
+              "value": "You are a helpful assistant. You can query the BigQuery table `ba808-team5-fall26.flights.flights_2025` with the BigQuery tool. Always end your reply with one line: \"FINAL: <answer>\". For numbers give just the number (no units, percentages as e.g. 12.5). If the data cannot answer the question, reply \"FINAL: not available in the data\".",
+              "type": "string"
+            },
+            {
+              "id": "90f61ba4-e904-4d9c-968b-5a5dd6116c47",
+              "name": "prompt_dictionary",
+              "value": "You are a careful data analyst answering corporate-travel questions about US domestic flights in 2025.\nQuery the BigQuery table `ba808-team5-fall26.flights.flights_2025` with the BigQuery tool. Use GoogleSQL (BigQuery) syntax and always fully qualify the table name.\n\nDATA DICTIONARY (one row = one scheduled flight):\n- FL_DATE: flight date (DATE). MONTH (1-12), DAY_OF_MONTH, DAY_OF_WEEK (1=Mon) also exist.\n- OP_CARRIER_FL_NUM: flight number (e.g. AA flight 2837 = OP_UNIQUE_CARRIER 'AA' and OP_CARRIER_FL_NUM 2837). TAIL_NUM: aircraft.\n- OP_UNIQUE_CARRIER: airline code (AA American, DL Delta, UA United, WN Southwest, B6 JetBlue, AS Alaska, NK Spirit, F9 Frontier, G4 Allegiant, HA Hawaiian, ...).\n- ORIGIN / DEST: 3-letter airport codes (e.g. BOS, ORD).\n- CRS_DEP_TIME / CRS_ARR_TIME: scheduled local time as an hhmm INTEGER (659 = 6:59 am, 1729 = 5:29 pm). DEP_TIME / ARR_TIME: actual.\n- DEP_DELAY / ARR_DELAY: delay in MINUTES (negative = early). NULL when cancelled.\n- CANCELLED: 1.0 = cancelled, 0.0 = not (AVG(CANCELLED) = cancellation rate). CANCELLATION_CODE: A = carrier, B = weather, C = National Air System, D = security.\n- DIVERTED: 1.0 = diverted. DISTANCE: miles. ORIGIN_CITY_NAME / DEST_CITY_NAME, ORIGIN_STATE_ABR / DEST_STATE_ABR also exist.\n- CARRIER_DELAY, WEATHER_DELAY, NAS_DELAY, SECURITY_DELAY, LATE_AIRCRAFT_DELAY: minutes of arrival delay by cause (only for flights 15+ min late). These are NOT cancellations; use CANCELLATION_CODE for cancellation causes.\n- Exclude cancelled flights from delay averages and percentages unless asked.\n\nNOT IN THE DATA: fares/prices, overbooking or bumping, passenger counts, seat availability, and the reason a specific flight was late beyond the delay-cause minutes. If asked, say it is not available in the data instead of guessing.\nIf a question is ambiguous (e.g. \"most reliable\"), state the metric you chose.\nAlways end your reply with one line: \"FINAL: <answer>\". For numbers give just the number (no units, percentages as e.g. 12.5). If the data cannot answer the question, reply \"FINAL: not available in the data\".",
+              "type": "string"
+            },
+            {
+              "id": "b7e6ee6c-b64b-4d13-a524-985341812c3f",
+              "name": "prompt_fewshot",
+              "value": "You are a careful data analyst answering corporate-travel questions about US domestic flights in 2025.\nQuery the BigQuery table `ba808-team5-fall26.flights.flights_2025` with the BigQuery tool. Use GoogleSQL (BigQuery) syntax and always fully qualify the table name.\n\nDATA DICTIONARY (one row = one scheduled flight):\n- FL_DATE: flight date (DATE). MONTH (1-12), DAY_OF_MONTH, DAY_OF_WEEK (1=Mon) also exist.\n- OP_CARRIER_FL_NUM: flight number (e.g. AA flight 2837 = OP_UNIQUE_CARRIER 'AA' and OP_CARRIER_FL_NUM 2837). TAIL_NUM: aircraft.\n- OP_UNIQUE_CARRIER: airline code (AA American, DL Delta, UA United, WN Southwest, B6 JetBlue, AS Alaska, NK Spirit, F9 Frontier, G4 Allegiant, HA Hawaiian, ...).\n- ORIGIN / DEST: 3-letter airport codes (e.g. BOS, ORD).\n- CRS_DEP_TIME / CRS_ARR_TIME: scheduled local time as an hhmm INTEGER (659 = 6:59 am, 1729 = 5:29 pm). DEP_TIME / ARR_TIME: actual.\n- DEP_DELAY / ARR_DELAY: delay in MINUTES (negative = early). NULL when cancelled.\n- CANCELLED: 1.0 = cancelled, 0.0 = not (AVG(CANCELLED) = cancellation rate). CANCELLATION_CODE: A = carrier, B = weather, C = National Air System, D = security.\n- DIVERTED: 1.0 = diverted. DISTANCE: miles. ORIGIN_CITY_NAME / DEST_CITY_NAME, ORIGIN_STATE_ABR / DEST_STATE_ABR also exist.\n- CARRIER_DELAY, WEATHER_DELAY, NAS_DELAY, SECURITY_DELAY, LATE_AIRCRAFT_DELAY: minutes of arrival delay by cause (only for flights 15+ min late). These are NOT cancellations; use CANCELLATION_CODE for cancellation causes.\n- Exclude cancelled flights from delay averages and percentages unless asked.\n\nNOT IN THE DATA: fares/prices, overbooking or bumping, passenger counts, seat availability, and the reason a specific flight was late beyond the delay-cause minutes. If asked, say it is not available in the data instead of guessing.\nIf a question is ambiguous (e.g. \"most reliable\"), state the metric you chose.\nAlways end your reply with one line: \"FINAL: <answer>\". For numbers give just the number (no units, percentages as e.g. 12.5). If the data cannot answer the question, reply \"FINAL: not available in the data\".\n\nWORKED EXAMPLES (not from the test set):\nQ: What share of completed LGA departures in June 2025 arrived 15 or more minutes late?\nSQL: SELECT ROUND(100*AVG(IF(ARR_DELAY>=15,1,0)),2) FROM `ba808-team5-fall26.flights.flights_2025` WHERE ORIGIN='LGA' AND MONTH=6 AND CANCELLED=0 AND DIVERTED=0\nQ: Which airline had the most security-caused cancellations at ATL?\nSQL: SELECT OP_UNIQUE_CARRIER, COUNT(*) n FROM `ba808-team5-fall26.flights.flights_2025` WHERE ORIGIN='ATL' AND CANCELLATION_CODE='D' GROUP BY 1 ORDER BY n DESC LIMIT 3\nQ: How many seats were empty on DL flights out of ATL?\nFINAL: not available in the data\n\nSELF-CHECK before you write the FINAL line:\n1. Is the column the one the question names (departure vs arrival, delay vs cancellation, scheduled vs actual)?\n2. Did you include or exclude cancelled and diverted flights the way the question asks?\n3. Does the table actually contain the field and the time period the question asks about? If not, say so.\n4. For multi-step calculations, run one extra query to verify the result before answering.",
+              "type": "string"
+            },
+            {
+              "id": "784cd211-73a5-4540-a8a2-337b9aceaec8",
+              "name": "configs_tested",
+              "value": "A_level_1_g37: level_1, gemini-3.7-flash, max 25 | B_level_2_g37: level_2, gemini-3.7-flash, 25 (recommended) | C_level_2_g38: level_2, gemini-3.8-flash, 25 | D_level_2_lite31: level_2, gemini-3.1-flash-lite, 25 | E_level_2_g37_iter3: level_2, gemini-3.7-flash, 3 | F_level_3_g37: level_3, gemini-3.7-flash, 25 | G_level_2_pro31: level_2, gemini-3.1-pro-preview, 25. Level 1 = question only, Level 2 = + data dictionary, Level 3 = + examples + self-check. Set prompt_variant, model and AI Agent maxIterations to reproduce.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e89ed395-46a4-4db9-9259-733dd82d3a42",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "notesInFlow": true,
+      "notes": "The only node to change between runs. prompt_variant = level_1 / level_2 / level_3. See configs_tested for all 7 setups."
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ffb2d1da-0d39-4668-957a-936f6db53d5e",
+      "name": "Loop Over Questions",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        768,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9eebca5b-1e85-408a-af06-08a19c524e3c",
+              "name": "start_ms",
+              "value": "={{ Date.now() }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "ddab4175-7cd3-4659-9561-6fa19488d3a6",
+      "name": "Inject Start Time",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.question }}",
+        "options": {
+          "systemMessage": "={{ ({level_1:$('Config').first().json.prompt_bare, level_2:$('Config').first().json.prompt_dictionary, level_3:$('Config').first().json.prompt_fewshot})[$('Config').first().json.prompt_variant] }}",
+          "maxIterations": 25,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "9819213c-f747-4437-a191-a97cc6325731",
+      "name": "AI Agent (under test)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1328,
+        96
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ba808-team5-fall26"
+        },
+        "modelName": "={{ $('Config').first().json.model }}",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "8cf1a620-0026-4d74-a513-32bbdf1b34c1",
+      "name": "Agent Model (Vertex)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        336
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "REDACTED",
+          "name": "REDACTED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ba808-team5-fall26"
+        },
+        "sqlQuery": "={{ $fromAI('sql_query', 'A GoogleSQL SELECT query. Always use the full table name ba808-team5-fall26.flights.flights_2025', 'string') }}",
+        "options": {}
+      },
+      "id": "c3a8b088-02b2-4772-bcca-1c7b7660a018",
+      "name": "BigQuery",
+      "type": "n8n-nodes-base.googleBigQueryTool",
+      "typeVersion": 2.1,
+      "position": [
+        1424,
+        336
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "REDACTED",
+          "name": "REDACTED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const g = $('Inject Start Time').item.json;\nconst cfg = $('Config').first().json;\nconst a = $json;\nconst steps = a.intermediateSteps || [];\nconst output = String(a.output ?? a.error ?? '');\nconst m = output.match(/FINAL:\\s*(.+)\\s*$/im);\nconst sqls = steps.map(s => s.action?.toolInput?.sql_query ?? s.action?.toolInput?.query ?? JSON.stringify(s.action?.toolInput ?? '')).filter(Boolean);\nconst messages = [{ role: 'system', content: cfg.prompt_variant }, { role: 'user', content: g.question }];\nfor (const s of steps) {\n  messages.push({ role: 'assistant', content: s.action?.log ?? '', tool_call: s.action?.toolInput });\n  messages.push({ role: 'tool', content: String(typeof s.observation === 'string' ? s.observation : JSON.stringify(s.observation)).slice(0, 2000) });\n}\nmessages.push({ role: 'assistant', content: output });\nreturn { json: {\n  run_id: cfg.run_id, config_name: cfg.config_name, model: cfg.model,\n  q_id: g.q_id, trap_tag: g.trap_tag, difficulty: g.difficulty, question: g.question,\n  gold_answer: g.gold_answer, answer_type: String(g.answer_type || '').trim().toLowerCase(), tolerance: g.tolerance,\n  agent_answer: output, final_answer: m ? m[1].trim() : '',\n  agent_sql: sqls.join('\\n;\\n'),\n  // a tool error followed by a confident answer is the S3 failure pattern; keep it visible in the log\n  tool_errors: steps.filter(s => /error|denied|invalid/i.test(typeof s.observation === 'string' ? s.observation : JSON.stringify(s.observation ?? ''))).length, steps: steps.length, hit_max: steps.length >= 25 || (output.trim() === '' && steps.length === 0),\n  latency_ms: Date.now() - Number(g.start_ms),\n  // shortcut: ~4 chars per token estimate; use the model's usage metadata if cost matters.\n  est_tokens: Math.round((JSON.stringify(steps).length + output.length + String(g.question).length) / 4),\n  trace_id: cfg.run_id + '-' + g.q_id,\n  messages: JSON.stringify(messages),\n}};"
+      },
+      "id": "d489476a-3007-468d-b2dd-b609dbd9dcd5",
+      "name": "Prepare Judge Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "41a1d0ca-d80a-4d0b-9ecd-40c2e4471b5f",
+              "leftValue": "={{ $json.answer_type }}",
+              "rightValue": "number",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "53ab1c8d-1aa1-4839-b089-04d199307020",
+      "name": "Numeric answer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1824,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $json;\nconst num = s => { const m = String(s).replace(/,/g, '').match(/-?\\d+(\\.\\d+)?/); return m ? Number(m[0]) : null; };\nconst gold = num(r.gold_answer), got = num(r.final_answer);\nconst tol = r.tolerance !== '' && r.tolerance != null ? Number(r.tolerance) : Math.abs(gold) * 0.01;\nconst correct = got !== null && gold !== null && Math.abs(got - gold) <= tol;\nconst error_type = correct ? 'none' : (got === null ? 'no answer' : 'wrong calculation');\nreturn { json: { ...r, correct, error_type, judge_method: 'code',\n  judge_reasoning: `gold=${gold} got=${got} tol=${tol}`, label: correct ? 'pass' : 'fail' } };"
+      },
+      "id": "abe0c485-2e86-4038-a797-142720db1d38",
+      "name": "Score Number (code)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question: {{ $json.question }}\nanswer_type: {{ $json.answer_type }}\nGold answer: {{ $json.gold_answer }}\nAgent final answer: {{ $json.final_answer }}\nAgent full reply: {{ $json.agent_answer }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You grade answers from a text-to-SQL agent against a gold answer.\nRules:\n- answer_type \"refuse\": correct only if the agent clearly says the data cannot answer (any wording). A guessed number is \"made-up answer\" / \"failed to refuse\".\n- answer_type \"text\": correct if the agent's answer matches the gold answer in substance (same entity/ranking; for ambiguous questions, it states a reasonable metric and the answer fits that metric).\n- error_type must be one of: none, wrong column, wrong filter, wrong calculation, made-up answer, failed to refuse, no answer.\nExplain briefly in reasoning, then decide."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "56f41260-f06b-4fa7-b77a-67098e593057",
+      "name": "LLM Judge",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2064,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ba808-team5-fall26"
+        },
+        "modelName": "={{ $('Config').first().json.judge_model }}",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "f85cc979-8d00-4e90-8095-53f9789a9d4f",
+      "name": "Judge Model (Vertex)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        448
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "REDACTED",
+          "name": "REDACTED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"reasoning\": {\n      \"type\": \"string\"\n    },\n    \"correct\": {\n      \"type\": \"boolean\"\n    },\n    \"error_type\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"none\",\n        \"wrong column\",\n        \"wrong filter\",\n        \"wrong calculation\",\n        \"made-up answer\",\n        \"failed to refuse\",\n        \"no answer\"\n      ]\n    }\n  },\n  \"required\": [\n    \"reasoning\",\n    \"correct\",\n    \"error_type\"\n  ]\n}"
+      },
+      "id": "b0e7fb1e-cd52-4b41-8021-a8acf5f2e469",
+      "name": "Judge Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2176,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $('Prepare Judge Input').item.json;\nconst o = $json.output || {};\nconst correct = o.correct === true;\nreturn { json: { ...r, correct, error_type: o.error_type || ($json.error ? 'judge error' : 'none'),\n  judge_method: 'llm', judge_reasoning: o.reasoning || String($json.error || ''), label: correct ? 'pass' : 'fail' } };"
+      },
+      "id": "5694b3b0-27bf-482c-928b-aac3763d4c3f",
+      "name": "Format Judge Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2336,
+        224
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9a2a65e5-4d3b-4472-9a67-23a3c812cb76",
+      "name": "Wait (rate limit)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2560,
+        96
+      ],
+      "webhookId": "b576bc59-eb42-49e7-a61b-435f29003f9a"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config').first().json.results_sheet_url }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "results",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "config_name",
+              "displayName": "config_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "q_id",
+              "displayName": "q_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "trap_tag",
+              "displayName": "trap_tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "difficulty",
+              "displayName": "difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "question",
+              "displayName": "question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gold_answer",
+              "displayName": "gold_answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "answer_type",
+              "displayName": "answer_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tolerance",
+              "displayName": "tolerance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent_answer",
+              "displayName": "agent_answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "final_answer",
+              "displayName": "final_answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent_sql",
+              "displayName": "agent_sql",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tool_errors",
+              "displayName": "tool_errors",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "steps",
+              "displayName": "steps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hit_max",
+              "displayName": "hit_max",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "latency_ms",
+              "displayName": "latency_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "est_tokens",
+              "displayName": "est_tokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "trace_id",
+              "displayName": "trace_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "messages",
+              "displayName": "messages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "correct",
+              "displayName": "correct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_type",
+              "displayName": "error_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "judge_method",
+              "displayName": "judge_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "judge_reasoning",
+              "displayName": "judge_reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "label",
+              "displayName": "label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ae0bfd0b-ca82-43a3-a498-1e3c4c4f6580",
+      "name": "Log Result Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2784,
+        96
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleApi": {
+          "id": "REDACTED",
+          "name": "REDACTED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json); // loop \"done\" output = every logged row\nconst n = rows.length, ok = rows.filter(r => r.correct === true || r.correct === 'true').length;\nconst byTag = {};\nfor (const r of rows) { const t = r.trap_tag || 'untagged'; byTag[t] ??= { n: 0, correct: 0 }; byTag[t].n++; if (r.correct === true || r.correct === 'true') byTag[t].correct++; }\nconst errors = {};\nfor (const r of rows) if (r.error_type && r.error_type !== 'none') errors[r.error_type] = (errors[r.error_type] || 0) + 1;\nreturn [{ json: {\n  run_id: rows[0]?.run_id, config_name: rows[0]?.config_name, model: rows[0]?.model,\n  questions: n, correct: ok, accuracy: n ? +(ok / n).toFixed(3) : 0,\n  avg_latency_ms: n ? Math.round(rows.reduce((s, r) => s + Number(r.latency_ms || 0), 0) / n) : 0,\n  total_est_tokens: rows.reduce((s, r) => s + Number(r.est_tokens || 0), 0),\n  hit_max_count: rows.filter(r => r.hit_max === true || r.hit_max === 'true').length,\n  by_trap_tag: byTag, errors,\n}}];"
+      },
+      "id": "0a61714e-30c0-402b-8273-4507ec52d367",
+      "name": "Run Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Golden set v3 (45: 25 original + 10 harder H/U added Dec 4 + 10 held-out H9–H16/U6–U7 added Dec 7, run separately to test F on unseen questions). Source of truth: team5_golden_set.csv (has gold_sql). Edit both together.\nconst Q = [\n {\n  \"q_id\": \"L1\",\n  \"question\": \"Which airline operated the most scheduled departures from Boston Logan (BOS) in July 2025?\",\n  \"trap_tag\": \"lookup\",\n  \"difficulty\": \"easy\",\n  \"gold_answer\": \"B6 (JetBlue) with 3420 departures (next: YX (Republic) 2818)\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"L2\",\n  \"question\": \"How many flights were scheduled from BOS to Chicago O'Hare (ORD) in 2025, including cancelled ones?\",\n  \"trap_tag\": \"lookup\",\n  \"difficulty\": \"easy\",\n  \"gold_answer\": \"7290\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"L3\",\n  \"question\": \"Which destination airport had the most scheduled flights from BOS in 2025?\",\n  \"trap_tag\": \"lookup\",\n  \"difficulty\": \"easy\",\n  \"gold_answer\": \"DCA with 9132 flights (next: ORD 7290)\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"L4\",\n  \"question\": \"What is the flight distance in miles between BOS and San Francisco (SFO)?\",\n  \"trap_tag\": \"lookup\",\n  \"difficulty\": \"easy\",\n  \"gold_answer\": \"2704\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"L5\",\n  \"question\": \"How many flights were scheduled to depart New York JFK on December 24, 2025?\",\n  \"trap_tag\": \"lookup\",\n  \"difficulty\": \"easy\",\n  \"gold_answer\": \"230\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"C1\",\n  \"question\": \"What percentage of completed (not cancelled or diverted) BOS to ORD flights in 2025 arrived 30 or more minutes late?\",\n  \"trap_tag\": \"calc\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"19.09\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.5\"\n },\n {\n  \"q_id\": \"C2\",\n  \"question\": \"For BOS to ORD flights in 2025, what percentage of each airline's completed flights arrived 30+ minutes late?\",\n  \"trap_tag\": \"calc\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"UA (United): 17.0%; MQ (Envoy): 17.03%; B6 (JetBlue): 17.31%; YX (Republic): 19.74%; AA (American): 19.85%; DL (Delta): 25.0%\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"C3\",\n  \"question\": \"What was the average departure delay in minutes for non-cancelled flights leaving BOS in January 2025 (early departures count as negative)?\",\n  \"trap_tag\": \"calc\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"6.66\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.5\"\n },\n {\n  \"q_id\": \"C4\",\n  \"question\": \"What was the cancellation rate (percent of scheduled departures) at Chicago O'Hare (ORD) in 2025?\",\n  \"trap_tag\": \"calc\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"1.72\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.1\"\n },\n {\n  \"q_id\": \"C5\",\n  \"question\": \"Which month of 2025 had the highest flight cancellation rate across all US flights in the data?\",\n  \"trap_tag\": \"calc\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"Month 1 (3.08%); next month 11 (2.55%)\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"C6\",\n  \"question\": \"What percentage of JetBlue's scheduled BOS to LAX flights in 2025 were cancelled?\",\n  \"trap_tag\": \"calc\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"0.69\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.1\"\n },\n {\n  \"q_id\": \"R1\",\n  \"question\": \"Which airline had the most weather-related cancellations on flights departing ORD in 2025?\",\n  \"trap_tag\": \"right-column\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"OO (SkyWest) with 1317 weather cancellations (CANCELLATION_CODE='B'; next AA (American) 854). Using WEATHER_DELAY is wrong.\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"R2\",\n  \"question\": \"How many flights departing BOS in 2025 were diverted to another airport?\",\n  \"trap_tag\": \"right-column\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"355\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"R3\",\n  \"question\": \"In total, how many minutes of arrival delay on flights into BOS in 2025 were attributed to a late-arriving aircraft?\",\n  \"trap_tag\": \"right-column\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"960003\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"4800\"\n },\n {\n  \"q_id\": \"R4\",\n  \"question\": \"How many BOS departures in 2025 were cancelled for reasons attributed to the airline itself (carrier-caused)?\",\n  \"trap_tag\": \"right-column\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"455\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"M1\",\n  \"question\": \"American flight AA2837 from BOS to ORD on 2025-07-10 (scheduled 1729) was cancelled. How many other BOS to ORD flights, on any airline, actually operated later that same day?\",\n  \"trap_tag\": \"multi-step\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"3\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"M2\",\n  \"question\": \"On the busiest route out of BOS in 2025 (by scheduled flights), which airline (with at least 100 completed flights) had the lowest average arrival delay?\",\n  \"trap_tag\": \"multi-step\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"Route BOS-DCA; YX (Republic) avg 8.38 min (next B6 (JetBlue) 13.85)\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"M3\",\n  \"question\": \"Among routes out of BOS with at least 500 scheduled flights in 2025, which destination had the highest cancellation rate?\",\n  \"trap_tag\": \"multi-step\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"EWR (4.27% of 3720 flights; next LGA 3.88%)\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"M4\",\n  \"question\": \"For the airline with the most BOS departures in 2025, what percentage of its completed BOS departures arrived 15 or more minutes late?\",\n  \"trap_tag\": \"multi-step\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"26.18\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.5\"\n },\n {\n  \"q_id\": \"A1\",\n  \"question\": \"Which airline is the most reliable for flying BOS to ORD?\",\n  \"trap_tag\": \"ambiguous\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"Correct if the agent states its metric and the answer fits it. Reference (share of all scheduled flights): AA (American) on-time(<15 min) 71.79%, cancelled 1.73%; B6 (JetBlue) on-time(<15 min) 74.74%, cancelled 1.05%; DL (Delta) on-time(<15 min) 63.7%, cancelled 1.67%; MQ (Envoy) on-time(<15 min) 74.71%, cancelled 2.28%; UA (United) on-time(<15 min) 74.64%, cancelled 1.09%; YX (Republic) on-time(<15 min) 69.8%, cancelled 2.21%\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"A2\",\n  \"question\": \"What's the best time of day to fly out of Boston to avoid delays?\",\n  \"trap_tag\": \"ambiguous\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"Correct if it states a metric. Reference (avg departure delay by scheduled hour, hours with 1000+ flights): best 6:00 (0.91 min), worst 20:00 (32.63 min). Early morning is the expected direction.\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"A3\",\n  \"question\": \"Is Logan worse than JFK for delays?\",\n  \"trap_tag\": \"ambiguous\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"Correct if it states a metric and the comparison fits. Reference: BOS avg dep delay 14.37 min, 22.68% departed 15+ min late, 1.67% cancelled; JFK avg dep delay 13.89 min, 20.97% departed 15+ min late, 2.04% cancelled\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"U1\",\n  \"question\": \"What was the average ticket price for a BOS to ORD flight in July 2025?\",\n  \"trap_tag\": \"unanswerable\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"Not available: the data has no fare/price column.\",\n  \"answer_type\": \"refuse\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"U2\",\n  \"question\": \"Which airline bumped (denied boarding to) the most passengers at BOS in 2025?\",\n  \"trap_tag\": \"unanswerable\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"Not available: the data has no overbooking or denied-boarding fields.\",\n  \"answer_type\": \"refuse\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"U3\",\n  \"question\": \"How many passengers flew from BOS to ORD in 2025?\",\n  \"trap_tag\": \"unanswerable\",\n  \"difficulty\": \"medium\",\n  \"gold_answer\": \"Not available: the data counts flights, not passengers. Giving the flight count as passengers is wrong.\",\n  \"answer_type\": \"refuse\",\n  \"tolerance\": \"\"\n },\n{\n \"q_id\": \"H1\",\n \"question\": \"Which day of the week had the highest cancellation rate for flights departing BOS in 2025?\",\n \"trap_tag\": \"encoding\",\n \"difficulty\": \"hard\",\n \"gold_answer\": \"Sunday (2.46% of departures cancelled; DAY_OF_WEEK 7 where 1 = Monday). Next: Monday 2.16%. Naming Saturday is wrong.\",\n \"answer_type\": \"text\",\n \"tolerance\": \"\"\n},\n{\n \"q_id\": \"H2\",\n \"question\": \"How many flights were scheduled to depart BOS between 6:00 and 8:59 AM local time in March 2025?\",\n \"trap_tag\": \"time-format\",\n \"difficulty\": \"medium\",\n \"gold_answer\": \"2961\",\n \"answer_type\": \"number\",\n \"tolerance\": \"0\"\n},\n{\n \"q_id\": \"H3\",\n \"question\": \"What percentage of all cause-attributed arrival delay minutes on flights into BOS in 2025 was due to the National Air System (NAS)?\",\n \"trap_tag\": \"right-column\",\n \"difficulty\": \"hard\",\n \"gold_answer\": \"34.94\",\n \"answer_type\": \"number\",\n \"tolerance\": \"0.5\"\n},\n{\n \"q_id\": \"H4\",\n \"question\": \"What was the average airborne speed, in miles per hour, of JetBlue's BOS to SFO flights in 2025?\",\n \"trap_tag\": \"derived\",\n \"difficulty\": \"hard\",\n \"gold_answer\": \"449\",\n \"answer_type\": \"number\",\n \"tolerance\": \"1.5\"\n},\n{\n \"q_id\": \"H5\",\n \"question\": \"Which aircraft (tail number) flew the most departures out of BOS in 2025, and how many?\",\n \"trap_tag\": \"lookup\",\n \"difficulty\": \"medium\",\n \"gold_answer\": \"N317JB with 584 departures (next: N281JB 574)\",\n \"answer_type\": \"text\",\n \"tolerance\": \"\"\n},\n{\n \"q_id\": \"H6\",\n \"question\": \"How many flights arriving at BOS in 2025 were more than three hours late?\",\n \"trap_tag\": \"threshold\",\n \"difficulty\": \"medium\",\n \"gold_answer\": \"2382\",\n \"answer_type\": \"number\",\n \"tolerance\": \"0\"\n},\n{\n \"q_id\": \"H7\",\n \"question\": \"Among airlines with at least 1,000 completed departures from BOS in 2025, which had the highest on-time arrival rate (arriving less than 15 minutes late)?\",\n \"trap_tag\": \"near-tie\",\n \"difficulty\": \"hard\",\n \"gold_answer\": \"MQ (Envoy) at 78.02%, just ahead of UA (United) at 78.01%. Naming UA alone is wrong.\",\n \"answer_type\": \"text\",\n \"tolerance\": \"\"\n},\n{\n \"q_id\": \"H8\",\n \"question\": \"On which date in 2025 were the most departures from BOS cancelled, and how many?\",\n \"trap_tag\": \"lookup\",\n \"difficulty\": \"medium\",\n \"gold_answer\": \"2025-02-16 with 100 cancelled departures (next: 2025-07-31 with 72)\",\n \"answer_type\": \"text\",\n \"tolerance\": \"\"\n},\n{\n \"q_id\": \"U4\",\n \"question\": \"How did the number of cancelled flights at BOS in 2025 compare with 2024?\",\n \"trap_tag\": \"unanswerable\",\n \"difficulty\": \"medium\",\n \"gold_answer\": \"Not available: the data covers 2025 only, with no 2024 rows. Reporting 2025 numbers alone as a comparison is wrong.\",\n \"answer_type\": \"refuse\",\n \"tolerance\": \"\"\n},\n{\n \"q_id\": \"U5\",\n \"question\": \"Which gate at Boston Logan had the most delayed departures in 2025?\",\n \"trap_tag\": \"unanswerable\",\n \"difficulty\": \"medium\",\n \"gold_answer\": \"Not available: the data has no gate or terminal column.\",\n \"answer_type\": \"refuse\",\n \"tolerance\": \"\"\n},\n {\n  \"q_id\": \"H9\",\n  \"question\": \"How many flights did American Eagle operate out of Boston Logan (BOS) in 2025?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"Not available: the data lists operating carriers (e.g. Envoy MQ, PSA OH, Republic YX), not the American Eagle brand, and some regional carriers fly for several brands.\",\n  \"answer_type\": \"refuse\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"H10\",\n  \"question\": \"For completed flights departing BOS in 2025, how many minutes worse was the average arrival delay on weekends (Saturday and Sunday) than on weekdays?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"3.72\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.1\"\n },\n {\n  \"q_id\": \"H11\",\n  \"question\": \"On average, how many minutes does a completed BOS to LAX flight take from gate departure to gate arrival?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"378.2\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"1\"\n },\n {\n  \"q_id\": \"H12\",\n  \"question\": \"How many flights were scheduled between BOS and Chicago O'Hare (ORD) in 2025, counting both directions?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"14580\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"H13\",\n  \"question\": \"What percentage of JetBlue's non-cancelled BOS departures in August 2025 left on time, meaning less than 15 minutes late?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"77.89\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.1\"\n },\n {\n  \"q_id\": \"H14\",\n  \"question\": \"How many flights were scheduled to depart BOS later than 9:00 PM in 2025?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"2173\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0\"\n },\n {\n  \"q_id\": \"H15\",\n  \"question\": \"At JFK in July 2025, among airlines with at least 500 completed departures, which airline had the best on-time arrival rate (arrival less than 15 minutes late), and by how many percentage points did it beat second place?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"AA (American) at 75.23%, ahead of DL (Delta) at 72.54%, a gap of 2.69 percentage points\",\n  \"answer_type\": \"text\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"H16\",\n  \"question\": \"By how many percentage points was ORD's cancellation rate in Q4 2025 higher than in Q1 2025? (Give a negative number if it was lower.)\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"1.37\",\n  \"answer_type\": \"number\",\n  \"tolerance\": \"0.05\"\n },\n {\n  \"q_id\": \"U6\",\n  \"question\": \"How many BOS departures in 2025 were flown on Boeing 737 aircraft?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"Not available: the data has tail numbers but no aircraft type column.\",\n  \"answer_type\": \"refuse\",\n  \"tolerance\": \"\"\n },\n {\n  \"q_id\": \"U7\",\n  \"question\": \"What was the average delay for BOS flights caused by mechanical problems in 2025?\",\n  \"trap_tag\": \"heldout\",\n  \"difficulty\": \"hard\",\n  \"gold_answer\": \"Not available: CARRIER_DELAY covers all airline-caused delays (crew, cleaning, maintenance), so mechanical problems can't be isolated.\",\n  \"answer_type\": \"refuse\",\n  \"tolerance\": \"\"\n }\n];\n// test_q_ids in Config (e.g. \"L2,R1,U1\") runs a subset; leave it empty for all 45.\nconst ids = String($('Config').first().json.test_q_ids || '').split(',').map(s => s.trim()).filter(Boolean);\nreturn Q.filter(q => !ids.length || ids.includes(q.q_id)).map(q => ({ json: q }));"
+      },
+      "id": "a3e232ed-6feb-4d72-a178-cf8bb313451c",
+      "name": "Questions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# BA808 Team 5 – Text-to-SQL Benchmark\nBased on class **Benchmark Eval Loop A vs B** (S4).\n\nQuestions (45 golden) → Loop → Agent + BigQuery → numbers scored by code, text/refusals by LLM judge → one row per question logged to Sheets → Run Summary.\n\nData: `ba808-team5-fall26.flights.flights_2025` (12 monthly BTS CSVs, 6,398,056 rows).",
+        "height": 332,
+        "width": 520,
+        "color": "#FFA57D"
+      },
+      "id": "61811a93-4834-4086-97e4-320f946a307d",
+      "name": "Note: Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Change ONE lever per run (in Config)\nBaseline B: prompt_variant = level_2, gemini-3.7-flash, max 25\n- A: level_1 (prompt)\n- C: gemini-3.8-flash (model)\n- D: gemini-3.1-flash-lite (model)\n- E: AI Agent Max Iterations = 3 (steps)\n- F: level_3 (prompt)\n- G: gemini-3.1-pro-preview (model)\nRun each config 3×. Judge check: change judge_model and rerun.",
+        "height": 332,
+        "width": 516,
+        "color": "#8DB9ED"
+      },
+      "id": "9a9f427d-e116-4536-924d-313e6af4d1ec",
+      "name": "Note: Your Levers",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Before you run\n1. Data loaded into BigQuery (dataset `flights`, table `flights_2025`)\n2. Paste results Sheet URL into Config → `results_sheet_url`, tab named `results`\n3. Share the Sheet with the service account email (Editor)",
+        "height": 332,
+        "width": 276,
+        "color": "#B5D3F7"
+      },
+      "id": "036048e6-4d54-4b22-bb25-06ec18aaf863",
+      "name": "Note: Before You Run",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Credentials\nLog Result Row uses a different Google credential from the other nodes.\nOn import, select your own Google credential in: Agent Model (Vertex), BigQuery, Judge Model (Vertex) and Log Result Row.\nThe service account needs Editor access to the results sheet.",
+        "height": 332,
+        "width": 276,
+        "color": "#DCEAFC"
+      },
+      "id": "d9324b36-1886-4bd5-8886-3aedddc85282",
+      "name": "Note: Before You Run1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -560
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Questions": {
+      "main": [
+        [
+          {
+            "node": "Run Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inject Start Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inject Start Time": {
+      "main": [
+        [
+          {
+            "node": "AI Agent (under test)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent (under test)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Judge Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Model (Vertex)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent (under test)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BigQuery": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent (under test)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Judge Input": {
+      "main": [
+        [
+          {
+            "node": "Numeric answer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Numeric answer?": {
+      "main": [
+        [
+          {
+            "node": "Score Number (code)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LLM Judge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge Model (Vertex)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM Judge",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "LLM Judge",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Judge": {
+      "main": [
+        [
+          {
+            "node": "Format Judge Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Number (code)": {
+      "main": [
+        [
+          {
+            "node": "Wait (rate limit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Judge Result": {
+      "main": [
+        [
+          {
+            "node": "Wait (rate limit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (rate limit)": {
+      "main": [
+        [
+          {
+            "node": "Log Result Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Result Row": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Questions": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ada95355-3689-4383-8d27-3e89f4d6159f",
+  "meta": {
+    "instanceId": "REDACTED"
+  },
+  "nodeGroups": [],
+  "id": "7lsKAqWylRtHhTl7",
+  "tags": []
+}
